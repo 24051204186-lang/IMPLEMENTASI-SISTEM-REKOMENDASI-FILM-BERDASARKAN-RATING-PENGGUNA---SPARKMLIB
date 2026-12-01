@@ -1,0 +1,9 @@
+import pandas as pd
+from pymongo import MongoClient
+
+URI = "mongodb+srv://Admin:rizky1233@rizkyinformatics.rc29tci.mongodb.net/"
+
+client = MongoClient(URI)
+client.admin.command("ping")
+print("terkoneksi aman")
+db = client["movies"]
