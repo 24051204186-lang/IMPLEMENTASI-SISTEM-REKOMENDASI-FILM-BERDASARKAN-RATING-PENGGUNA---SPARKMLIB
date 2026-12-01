@@ -1,0 +1,22 @@
+def upload(name, df, batch=10000):
+    db[name].drop()   # biar gak dobel kalau dijalanin ulang
+    recs = df.to_dict("records")
+    for i in range(0, len(recs), batch):
+        db[name].insert_many(recs[i:i+batch])
+    print(name, "->", db[name].count_documents({}), "dokumen")
+
+# ratings
+ratings = pd.read_csv("ratings_small.csv")[["userId", "movieId", "rating"]]
+upload("ratings", ratings)
+
+# links (tmdbId ada yang kosong)
+links = pd.read_csv("links_small.csv")[["movieId", "tmdbId"]].dropna()
+links = links.astype(int)
+upload("links", links)
+
+# movies (ambil kolom yang perlu saja; id ada yang rusak)
+movies = pd.read_csv("movies_metadata.csv", low_memory=False)[["id", "title"]]
+movies["id"] = pd.to_numeric(movies["id"], errors="coerce")
+movies = movies.dropna().drop_duplicates("id")
+movies["id"] = movies["id"].astype(int)
+upload("movies", movies)
